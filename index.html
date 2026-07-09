@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Finiq — Expense Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="spine">
+        <div class="brand">
+          <div class="mark">F</div>
+          <div class="brand-text">
+            <h1>Finiq</h1>
+            <p>Personal expense register</p>
+          </div>
+        </div>
+
+        <div class="balance-block">
+          <div class="balance-label">Current balance</div>
+          <div class="balance-figure mono" id="balanceFigure">€0.00</div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat-chip">
+            <div class="stat-label"><span class="dot credit"></span>Income</div>
+            <div class="stat-value mono" id="incomeFigure">€0.00</div>
+          </div>
+          <div class="stat-chip">
+            <div class="stat-label">
+              <span class="dot debit"></span>Expenses
+            </div>
+            <div class="stat-value mono" id="expenseFigure">€0.00</div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-block" id="openDialogBtn">
+          + New entry
+        </button>
+
+        <div class="theme-toggle" role="group" aria-label="Theme">
+          <button type="button" data-theme-choice="dark" aria-pressed="true">
+            🌙 Dark
+          </button>
+          <button type="button" data-theme-choice="light" aria-pressed="false">
+            ☀️ Light
+          </button>
+        </div>
+
+        <p class="spine-footnote">
+          Entries are kept for this session. Reopening the page starts a fresh
+          ledger.
+        </p>
+
+        <div class="card" aria-labelledby="monthlyHeading">
+          <div class="card-head">
+            <h2 id="monthlyHeading">Monthly summary</h2>
+            <span class="sub">Income and expenses by month</span>
+          </div>
+          <div id="monthlyList"></div>
+        </div>
+      </aside>
+
+      <main>
+        <section class="card" aria-labelledby="catHeading">
+          <div class="card-head">
+            <h2 id="catHeading">Spending by category</h2>
+            <span class="sub">Share of total expenses</span>
+          </div>
+          <div id="categoryList"></div>
+        </section>
+
+        <!--<section class="card" aria-labelledby="monthlyHeading">
+      <div class="card-head">
+        <h2 id="monthlyHeading">Monthly summary</h2>
+        <span class="sub">Income and expenses by month</span>
+      </div>
+      <div id="monthlyList"></div>
+    </section>-->
+
+        <section class="card" aria-labelledby="registerHeading">
+          <div class="card-head">
+            <h2 id="registerHeading">Register</h2>
+            <span class="sub" id="entryCount">0 entries</span>
+          </div>
+
+          <div class="register-controls">
+            <input
+              type="search"
+              class="search-input"
+              id="searchInput"
+              placeholder="Search description or category…"
+              aria-label="Search entries"
+            />
+            <select
+              class="search-input"
+              id="monthSelect"
+              aria-label="Filter by month"
+              style="flex: 0 0 auto; min-width: 150px"
+            >
+              <option value="all">All months</option>
+            </select>
+            <div class="filter-pills" role="group" aria-label="Filter entries">
+              <button class="pill" data-filter="all" aria-pressed="true">
+                All
+              </button>
+              <button class="pill" data-filter="income" aria-pressed="false">
+                Income
+              </button>
+              <button class="pill" data-filter="expense" aria-pressed="false">
+                Expenses
+              </button>
+            </div>
+          </div>
+
+          <div class="tear" aria-hidden="true"></div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Description</th>
+                <th class="num">Amount</th>
+                <th class="num">Running balance</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="registerBody"></tbody>
+          </table>
+          <div id="emptyState" class="empty-note" style="display: none">
+            No entries match this view. Try clearing the search or filter.
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <button class="fab" id="fabBtn" aria-label="Add new entry">+</button>
+
+    <div class="modal-backdrop" id="entryDialog">
+      <div
+        class="modal-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="dialogTitle"
+      >
+        <div class="dialog-inner">
+          <div class="dialog-head">
+            <h2 id="dialogTitle">New entry</h2>
+            <button class="icon-btn" id="closeDialogBtn" aria-label="Close">
+              ✕
+            </button>
+          </div>
+          <form id="entryForm" novalidate>
+            <div class="field">
+              <label>Type</label>
+              <div class="type-toggle" role="group" aria-label="Entry type">
+                <button type="button" data-type="expense" aria-pressed="true">
+                  Expense
+                </button>
+                <button type="button" data-type="income" aria-pressed="false">
+                  Income
+                </button>
+              </div>
+            </div>
+            <div class="field" id="descField">
+              <label for="descInput">Description</label>
+              <input
+                type="text"
+                id="descInput"
+                placeholder="e.g. Groceries, freelance payment…"
+                maxlength="80"
+              />
+              <span class="field-error" id="descError"
+                >Enter a short description.</span
+              >
+            </div>
+            <div class="field" id="amountField">
+              <label for="amountInput">Amount (€)</label>
+              <input
+                type="number"
+                id="amountInput"
+                min="0.01"
+                step="0.01"
+                placeholder="0.00"
+              />
+              <span class="field-error" id="amountError"
+                >Enter an amount greater than 0.</span
+              >
+            </div>
+            <div class="field" id="categoryField">
+              <label for="categoryInput">Category</label>
+              <select id="categoryInput"></select>
+              <span class="field-error" id="categoryError"
+                >Choose a category.</span
+              >
+            </div>
+            <div class="field" id="dateField">
+              <label for="dateInput">Date</label>
+              <input type="date" id="dateInput" />
+              <span class="field-error" id="dateError">Pick a date.</span>
+            </div>
+            <div class="dialog-actions">
+              <button
+                type="button"
+                class="btn btn-ghost"
+                id="cancelBtn"
+                style="flex: 1"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                class="btn btn-primary"
+                id="submitBtn"
+                style="flex: 1"
+              >
+                Add entry
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">
+      <span class="toast-dot"></span>
+      <span id="toastMessage"></span>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
